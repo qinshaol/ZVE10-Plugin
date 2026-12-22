@@ -11,9 +11,6 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <errno.h>
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-#include "live_capture.h"
-#endif
 
 #if ZVP_FEAT_VIDEO_META
 
@@ -272,29 +269,7 @@ size_t zvp_video_meta_build_json(const zvp_video_meta_ctx_t *ctx,
 
     if (n < 0) return 0u;
     size_t len = (size_t)n;
-    if (len >= cap) return 0u;
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-    if (ctx->live_count) {
-        if (len < 2 || ctx->live_count > LIVE_MAX_MARKS) return 0u;
-        len -= 2; /* replace closing brace and newline */
-        n = snprintf(out + len, cap - len,
-            ",\"live_lab\":{\"version\":1,\"clock\":\"recording_poll\","
-            "\"duration_ms\":%llu,\"marks_ms\":[",
-            (unsigned long long)ctx->live_duration_ms);
-        if (n < 0 || (size_t)n >= cap - len) return 0u;
-        len += (size_t)n;
-        for (size_t i = 0; i < ctx->live_count; i++) {
-            n = snprintf(out + len, cap - len, "%s%llu", i ? "," : "",
-                         (unsigned long long)ctx->live_ms[i]);
-            if (n < 0 || (size_t)n >= cap - len) return 0u;
-            len += (size_t)n;
-        }
-        if (cap - len < 5) return 0u;
-        memcpy(out + len, "]}}\n", 5);
-        len += 4;
-    }
-#endif
-    return len;
+    return len >= cap ? cap : len;
 }
 
 /* ============================================================================
@@ -313,9 +288,6 @@ int zvp_video_meta_init(zvp_video_meta_ctx_t *ctx)
 void zvp_video_meta_shutdown(zvp_video_meta_ctx_t *ctx)
 {
     if (!ctx) return;
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-    live_reset();
-#endif
     /* 不重置 enabled：开关状态已独立持久化 */
 }
 
@@ -407,17 +379,6 @@ bool zvp_video_meta_tick(zvp_video_meta_ctx_t *ctx, uint64_t now_ms,
 
     zvp_shoot_state_t st;
     zvp_bridge_read_shoot_state(&st);
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-    if (!st.valid) {
-        live_reset();
-        ctx->live_idle_seen = false;
-        return false;
-    }
-    if (!ctx->enabled) live_reset();
-    if (!st.recording && !ctx->prev_recording && ctx->state == ZVM_IDLE) {
-        ctx->live_idle_seen = ctx->enabled;
-    }
-#endif
     bool rec = st.valid && st.recording;
 
     /* 开机看门狗解除后首次空档扫描 M4ROOT/CLIP 建立基线，之后平时 0 I/O */
@@ -436,13 +397,6 @@ bool zvp_video_meta_tick(zvp_video_meta_ctx_t *ctx, uint64_t now_ms,
 
     /* 上升沿：开始录像，尝试捕获片段名并采集字段快照 */
     if (rec && !ctx->prev_recording) {
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-        bool can_mark = ctx->enabled && ctx->live_idle_seen && ctx->state == ZVM_IDLE;
-        ctx->live_idle_seen = false;
-        /* Pending metadata could be paired with the next clip by the original fallback. */
-        ctx->live_count = 0;
-        live_reset();
-#endif
         /* 若上一片段尚在等待目录项就迅速开启下一次录像，先做一次补写 */
         if (ctx->state == ZVM_WAIT_CLIP && ctx->enabled) {
             if (ctx->clip_stem[0] != '\0' ||
@@ -459,13 +413,6 @@ bool zvp_video_meta_tick(zvp_video_meta_ctx_t *ctx, uint64_t now_ms,
         ctx->clip_dir[0] = '\0';
         ctx->wait_tries = 0u;
         (void)zvp_video_meta_take_clip_stem(ctx->clip_stem, sizeof(ctx->clip_stem));
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-        /* Only arm when the existing recorder already supplied a clip at its rising edge. */
-        if (can_mark && ctx->clip_stem[0]) {
-            ctx->live_start_ms = now_ms;
-            live_begin(now_ms);
-        }
-#endif
         collect_fields(ctx);
         ctx->prev_recording = rec;
         return false;
@@ -473,10 +420,6 @@ bool zvp_video_meta_tick(zvp_video_meta_ctx_t *ctx, uint64_t now_ms,
 
     /* 下降沿：录像停止，锁定停止瞬间参数并切入等待/写盘 */
     if (!rec && ctx->prev_recording) {
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-        ctx->live_count = live_finish(now_ms, ctx->live_ms);
-        if (ctx->live_count) ctx->live_duration_ms = now_ms - ctx->live_start_ms;
-#endif
         ctx->prev_recording = false;
         collect_fields(ctx);
         if (!ctx->enabled) {

@@ -2,9 +2,6 @@
 #include "zvp_runtime.h"
 #include "hal/zvp_hal.h"
 #include "zvp_module.h"
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-#include "live_capture.h"
-#endif
 #include "zvp_capture_probe.h"
 #if ZVP_FEAT_PB_FOCUS
 #include "zvp_pb_focus.h"
@@ -3470,9 +3467,6 @@ static uint32_t dispatch_event_fast(const zvp_infra_input_event_t *ev, bool nati
         __atomic_add_fetch(&g_rt.power_resume_seq, 1u, __ATOMIC_ACQ_REL);
     }
     /* S2 快门全按按下 (0x15010030)：不拦截，仅异步触发自定义快门音 */
-#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
-    if (keycode == 0x15010030u) live_button(now, ev->w2 != 0u);
-#endif
     if (keycode == 0x15010030u && ev->w2 != 0u) {
         trigger_shutter_sound_if_enabled(now);
     }

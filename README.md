@@ -1,8 +1,8 @@
-感谢 [nolan2628](https://github.com/nolan2628/ZVE10-Plugin) 开源并维护 ZVE10-Plugin，也感谢每一位参与开发和真机测试的贡献者。我们沿用原项目 GPLv3 许可证、菜单框架和基础能力。Live 配对资源实现亦感谢 LiveCanvas 及其上游作者（详见致谢）。
+感谢 [nolan2628](https://github.com/nolan2628/ZVE10-Plugin) 开源并维护原项目，感谢所有开发者和测试贡献者。我们保留 GPLv3 许可证和原项目功能。
 
-> [Photo Studio · 三阶段整合开发版](tools/studio/README.md) · [拍摄助手](tools/coach/README.md) · [Live Lab](tools/live_lab/README.md)。适用研究机型第一代 ZV-E10。包含电脑端软件、测试及实验相机代码，未编译或验证可安装 ARM 插件。
+> [Photo Studio · 机内拍摄助手](tools/coach/README.md)
 >
-> 机内自动设置参数、iPhone 导入和机内预拍仍需设备验证。请不要将实验源码直接放到相机内运行。以下为原项目说明。
+> 本分支专注第一代 ZV-E10 机内独立功能。新增拍摄页与构图线目前通过主机逻辑测试，尚未编译、安装或验证 ARM 真机插件。原项目说明如下。
 
 <div align="center">
 
