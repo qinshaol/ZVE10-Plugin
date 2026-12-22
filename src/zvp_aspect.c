@@ -149,6 +149,9 @@ const char *zvp_aspect_guide_name(zvp_aspect_guide_t guide)
     case ZVP_ASPECT_GUIDE_NONE:   return ZVP_TR("无框线", "No Frame", "Ẩn viền", "枠線なし", "ไม่มีเส้น", "Tanpa Bingkai");
     case ZVP_ASPECT_GUIDE_BORDER: return ZVP_TR("构图框线", "Frame", "Viền", "構図枠", "กรอบ", "Bingkai");
     case ZVP_ASPECT_GUIDE_THIRDS: return ZVP_TR("框+三分线", "Rule of 3rds", "Lưới 1/3", "枠+三分割", "กฎสามส่วน", "Sepertiga");
+    case ZVP_ASPECT_GUIDE_CENTER: return ZVP_TR("居中辅助线", "Center", "Center", "Center", "Center", "Center");
+    case ZVP_ASPECT_GUIDE_COUPLE: return ZVP_TR("双人同框", "Couple", "Couple", "Couple", "Couple", "Couple");
+    case ZVP_ASPECT_GUIDE_GOLDEN: return ZVP_TR("黄金分割", "Golden Grid", "Golden Grid", "Golden Grid", "Golden Grid", "Golden Grid");
     default:                      return ZVP_TR("构图框线", "Frame", "Viền", "構図枠", "กรอบ", "Bingkai");
     }
 }
@@ -349,4 +352,37 @@ void zvp_aspect_recompute(zvp_aspect_ctx_t *ctx, bool ui_rotated_180)
                               p->ratio_den,
                               ui_rotated_180,
                               &ctx->layout);
+}
+
+unsigned zvp_aspect_guide_lines(zvp_aspect_guide_t guide,
+        const zvp_aspect_rect_t *f,zvp_aspect_rect_t out[4])
+{
+    memset(out,0,sizeof(*out)*4);
+    if(!f || f->w<30 || f->h<30) return 0;
+    int x=f->x,y=f->y,w=f->w,h=f->h;
+    if(guide==ZVP_ASPECT_GUIDE_CENTER) {
+        set_rect(&out[0],x+w/2,y,1,h);
+        set_rect(&out[1],x,y+h/2,w,1);
+        return 2;
+    }
+    if(guide==ZVP_ASPECT_GUIDE_COUPLE) {
+        /* Face centers near the outer thirds; a shared eye line. */
+        set_rect(&out[0],x+w/3,y+h/8,1,h*3/4);
+        set_rect(&out[1],x+w*2/3,y+h/8,1,h*3/4);
+        set_rect(&out[2],x+w/6,y+h/3,w*2/3,1);
+        return 3;
+    }
+    if(guide==ZVP_ASPECT_GUIDE_THIRDS || guide==ZVP_ASPECT_GUIDE_GOLDEN) {
+        int a=guide==ZVP_ASPECT_GUIDE_THIRDS?333:382;
+        set_rect(&out[0],x+w*a/1000,y,1,h);
+        set_rect(&out[1],x+w*(1000-a)/1000,y,1,h);
+        set_rect(&out[2],x,y+h*a/1000,w,1);
+        set_rect(&out[3],x,y+h*(1000-a)/1000,w,1);
+        if(guide==ZVP_ASPECT_GUIDE_THIRDS) {
+            out[0].x=x+w/3;out[1].x=x+w*2/3;
+            out[2].y=y+h/3;out[3].y=y+h*2/3;
+        }
+        return 4;
+    }
+    return 0;
 }

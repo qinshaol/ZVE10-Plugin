@@ -224,16 +224,12 @@ void zvp_ui_aspect_sync_overlay(zvp_ui_t *ui, const zvp_runtime_t *rt)
         lv_obj_add_flag(s_asp_ov.aspect_frame_box, LV_OBJ_FLAG_HIDDEN);
     }
 
-    bool show_thirds = (rt->aspect.guide == ZVP_ASPECT_GUIDE_THIRDS) &&
-                       (ly->frame_rect.w >= 30) && (ly->frame_rect.h >= 30);
-    int16_t fx = ly->frame_rect.x;
-    int16_t fy = ly->frame_rect.y;
-    int16_t fw = ly->frame_rect.w;
-    int16_t fh = ly->frame_rect.h;
-    apply_overlay_line(s_asp_ov.aspect_thirds[0], (int16_t)(fx + fw / 3), fy, 1, fh, show_thirds);
-    apply_overlay_line(s_asp_ov.aspect_thirds[1], (int16_t)(fx + (fw * 2) / 3), fy, 1, fh, show_thirds);
-    apply_overlay_line(s_asp_ov.aspect_thirds[2], fx, (int16_t)(fy + fh / 3), fw, 1, show_thirds);
-    apply_overlay_line(s_asp_ov.aspect_thirds[3], fx, (int16_t)(fy + (fh * 2) / 3), fw, 1, show_thirds);
+    zvp_aspect_rect_t lines[4];
+    const unsigned n = zvp_aspect_guide_lines(rt->aspect.guide,&ly->frame_rect,lines);
+    for (unsigned i = 0; i < 4; ++i) {
+        const zvp_aspect_rect_t *r = &lines[i];
+        apply_overlay_line(s_asp_ov.aspect_thirds[i], r->x,r->y,r->w,r->h,i<n);
+    }
 
     lv_obj_clear_flag(s_asp_ov.aspect_layer, LV_OBJ_FLAG_HIDDEN);
     lv_obj_move_background(s_asp_ov.aspect_layer);

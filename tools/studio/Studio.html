@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>ZV-E10 · 拍摄工作室</title>
+<style>
+*{box-sizing:border-box}body{background:#f2f3ed;color:#193a31;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;margin:0}main{max-width:1050px;margin:auto;padding:22px}h1,h2,h3,p{margin:0}h1{font-size:26px}h2{font-size:18px}small{color:#546a61}header{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:18px}a{color:#28644d}button,select,input{font:inherit;color:inherit}button,select{min-height:42px;padding:7px 12px;background:white;border:1px solid #ccd8ce;border-radius:9px;cursor:pointer}button[aria-pressed=true],button.primary{background:#173f37;color:white;border-color:#173f37}button:disabled{opacity:.45;cursor:default}.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:14px}.card{background:white;border:1px solid #dce4dc;border-radius:16px;padding:16px;min-width:0}.tools{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.frame{position:relative;background:#223b32;overflow:hidden;border-radius:12px;margin-top:8px}canvas{display:block;width:100%;height:auto}#big{position:absolute;inset:0;display:grid;place-items:center;color:white;font-size:clamp(50px,12vw,130px);font-weight:bold;text-shadow:0 3px 6px #0009;background:#0003;pointer-events:none}#big[hidden]{display:none}.pair{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}.pair label{flex:1;color:#53655b;font-size:13px}.pair select{display:block;width:100%;margin-top:4px}.instruction{background:#e9f3e9;padding:12px;border-radius:10px;margin-top:12px}input[type=file]{max-width:100%;margin:12px 0}code,pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#edf1ec;border-radius:8px;padding:10px;font-size:12px}pre{margin:9px 0}footer{font-size:12px;margin-top:18px;color:#586b61}@media(max-width:750px){main{padding:13px}header{align-items:flex-start}h1{font-size:22px}.cols{grid-template-columns:1fr}.card{padding:13px}}
+</style></head><body><main>
+<header><div><h1>拍摄工作室</h1><small>第一代 Sony ZV-E10 · 适马 30mm F1.4</small></div><a href="../coach/ZVE10-Guide.html">场景与补光助手</a></header>
+<div class="cols">
+<section class="card"><h2>构图练习</h2><div class="tools" id="modes"></div><div class="frame"><canvas id="frame" width="750" height="500"></canvas><div id="big" hidden>10</div></div>
+<p id="guide" class="instruction"></p><label for="photo">选择一张本地照片，查看构图线</label><input id="photo" type="file" accept="image/jpeg,image/png,image/webp"><div><small>原图仅在当前网页中读取，不上传、也不覆盖。</small></div></section>
+<section class="card"><h2>情侣自拍</h2><p><small>机位距离和姿势需要先确认。30mm 镜头可试退到 2–3 米，双人尽量同一焦平面。</small></p><div class="tools" id="poses"></div><p id="pose" class="instruction"></p>
+<div class="pair"><label>准备时间<select id="delay"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>提示次数<select id="count"><option>1</option><option selected>3</option><option>5</option></select></label><label>间隔（秒）<select id="gap"><option>3</option><option selected>5</option><option>8</option></select></label></div><div class="tools"><button class="primary" id="start">开始练习倒计时</button><button id="stop" disabled>结束</button></div><p id="timer" role="status">等待开始</p>
+<p class="instruction">网页仅提示拍摄时机。机身请使用「拍摄模式 → 自拍定时（连拍）」，例如 10 秒 3 张。使用电脑遥控工具时，可选择真正的定时拍摄。</p>
+<h3 style="margin-top:16px">电脑遥控命令</h3><small>Linux/macOS，已安装 gPhoto2、机身 PC Remote 开启。先对焦并设 M 挡。真机支持情况待测。</small><pre id="command"></pre></section>
+<section class="card"><h2>实况照片</h2><p>选择录像中的时刻，电脑工具将生成前后 1.5 秒的 JPG + MOV 配对文件。</p><pre>python tools/studio/pair.py C0001.MP4 --mark-ms 4000 --output-dir live</pre><small>需要以支持配对资源的方式导入 Apple 照片库。机内仍需先录像。</small></section>
+<section class="card"><h2>导入与选片</h2><p>开启原插件无线共享后，电脑端可以下载 JPG、ARW 或 MP4。导入 JPG 后生成可交互的选片报告。</p><pre>python tools/studio/transfer.py http://相机局域网IP:端口 --type jpg --out photos --all
+python tools/studio/select_photos.py photos --report review.html</pre><small>预拍缓存支持电脑视频输入，不控制机内缓存。完整命令和依赖见 README。</small></section>
+</div><footer>感谢 <a href="https://github.com/nolan2628/ZVE10-Plugin">nolan2628 与所有贡献者</a> · 本页是拍摄和构图的离线工作台。</footer></main>
+<script>
+const $=id=>document.getElementById(id),canvas=$('frame'),ctx=canvas.getContext('2d');let mode=1,pose=0,photo=null,camTimer=null,epoch=0,runCount=0;
+const modes=['原图','三分线','黄金分割','居中','双人同框'],guides=['查看边缘留白和背景。','主体的眼睛靠近交点，朝向的一侧留空间。','纵横线靠近视觉中心，适合环境人像。','明确主角，注意背景左右平衡。','两个脸放在竖线附近，共用一条眼睛高度参考线。'];
+const poses=['并肩','相视','牵手','背靠背','行走'];
+const poseTips=['两人肩部靠近，身体稍微朝内，脸在同一距离。','相互看向对方，自然微笑。让两张脸都落入景深。','手自然放低，留出身体方向的一侧空间。','背靠背轻靠，头部留间距。','并肩慢走，建议 1/250 秒或更快，连续对焦。'];
+function chips(id,items,fn){items.forEach((name,i)=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>fn(i);$(id).append(b)})}
+function active(id,i){[...$(id).children].forEach((x,j)=>x.setAttribute('aria-pressed',String(j===i)))}
+function draw(){
+ const w=canvas.width,h=canvas.height;
+ ctx.fillStyle='#28483e';ctx.fillRect(0,0,w,h);
+ if(photo){const k=Math.min(w/photo.width,h/photo.height);let dw=photo.width*k,dh=photo.height*k;ctx.drawImage(photo,(w-dw)/2,(h-dh)/2,dw,dh)}
+ else{ctx.fillStyle='#729583';ctx.fillRect(0,h*.57,w,h*.43);
+  for(let x of [w*.333,w*.667]){ctx.fillStyle='#d6e7d8';ctx.beginPath();ctx.arc(x,h*.33,Math.min(w,h)*.075,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.roundRect(x-w*.085,h*.405,w*.17,h*.35,Math.min(w,h)*.05);ctx.fill()}
+ }
+ if(mode){let x0=0,y0=0,ww=w,hh=h;if(photo){let k=Math.min(w/photo.width,h/photo.height);ww=photo.width*k;hh=photo.height*k;x0=(w-ww)/2;y0=(h-hh)/2}
+  function line(a,b,c,d){ctx.beginPath();ctx.moveTo(x0+a*ww,y0+b*hh);ctx.lineTo(x0+c*ww,y0+d*hh);ctx.stroke()}
+  ctx.strokeStyle='#ffffff';ctx.lineWidth=2;ctx.shadowColor='#000';ctx.shadowBlur=3;ctx.setLineDash([7,6]);
+  if(mode===3){line(.5,0,.5,1);line(0,.5,1,.5)}
+  else if(mode===4){line(1/3,1/8,1/3,7/8);line(2/3,1/8,2/3,7/8);line(1/6,1/3,5/6,1/3)}
+  else{let a=mode===1?1/3:.382;for(let x of [a,1-a]){line(x,0,x,1);line(0,x,1,x)}}ctx.setLineDash([]);ctx.shadowBlur=0}
+ $('guide').textContent=guides[mode];active('modes',mode)
+}
+function cmd(){ $('command').textContent='python tools/studio/remote.py --delay '+$('delay').value+' --count '+$('count').value+' --gap '+$('gap').value+' --out couple --shoot'}
+function setpose(i){pose=i;mode=4;active('poses',i);$('pose').textContent=poseTips[i];draw()}
+chips('poses',poses,setpose);chips('modes',modes,i=>{mode=i;draw()});
+$('photo').onchange=e=>{let f=e.target.files[0];if(!f)return;if(f.size>50*1024*1024){$('guide').textContent='请选择 50 MB 以内的图片';return}const url=URL.createObjectURL(f);let im=new Image();im.onload=()=>{photo=im;draw();URL.revokeObjectURL(url)};im.onerror=()=>{URL.revokeObjectURL(url);$('guide').textContent='照片无法打开，请选择 JPEG 或 PNG'};im.src=url}
+function stop(message='已结束'){clearTimeout(camTimer);camTimer=null;runCount++;$('big').hidden=true;$('start').disabled=false;$('stop').disabled=true;for(let k of ['delay','count','gap'])$(k).disabled=false;$('timer').textContent=message}
+$('stop').onclick=()=>stop();
+$('start').onclick=()=>{
+ const delay=+$('delay').value,count=+$('count').value,gap=+$('gap').value;let current=0,deadline=performance.now()+delay*1000,token=++runCount;
+ $('start').disabled=true;$('stop').disabled=false;for(let k of ['delay','count','gap'])$(k).disabled=true;$('big').hidden=false;
+ function tick(){ if(token!==runCount)return;let remain=Math.max(0,Math.ceil((deadline-performance.now())/1000));$('big').textContent=remain||'拍！';$('timer').textContent='第 '+(current+1)+' / '+count+' 次提示';
+  if(remain===0){current++;camTimer=setTimeout(()=>{if(token!==runCount)return;if(current>=count){stop('练习完成');return}deadline=performance.now()+gap*1000;tick()},700)}else camTimer=setTimeout(tick,100)
+ }tick()
+}
+for(let k of ['delay','count','gap'])$(k).onchange=cmd;
+setpose(0);cmd();
+</script></body></html>

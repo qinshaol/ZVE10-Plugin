@@ -1,6 +1,8 @@
-感谢 [nolan2628](https://github.com/nolan2628/ZVE10-Plugin) 开源并维护 ZVE10-Plugin，感谢参与开发和真机测试的每一位贡献者。拍摄助手沿用了原项目的菜单和按键框架。
+感谢 [nolan2628](https://github.com/nolan2628/ZVE10-Plugin) 开源并维护 ZVE10-Plugin，也感谢每一位参与开发和真机测试的贡献者。我们沿用原项目 GPLv3 许可证、菜单框架和基础能力。Live 配对资源实现亦感谢 LiveCanvas 及其上游作者（详见致谢）。
 
-> [拍摄助手 · 第一阶段](tools/coach/README.md) 面向第一代 ZV-E10、适马 30mm F1.4、神牛 iM30 和优篮子 C10 RGB。实验功能默认关闭，仅提供手动设置建议，尚未做真机测试。以下为上游项目说明。
+> [Photo Studio · 三阶段整合开发版](tools/studio/README.md) · [拍摄助手](tools/coach/README.md) · [Live Lab](tools/live_lab/README.md)。适用研究机型第一代 ZV-E10。包含电脑端软件、测试及实验相机代码，未编译或验证可安装 ARM 插件。
+>
+> 机内自动设置参数、iPhone 导入和机内预拍仍需设备验证。请不要将实验源码直接放到相机内运行。以下为原项目说明。
 
 <div align="center">
 

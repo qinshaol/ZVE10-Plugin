@@ -31,6 +31,9 @@ typedef enum {
     ZVP_ASPECT_GUIDE_NONE        = 0, /* 无内框线（纯遮幅时常用） */
     ZVP_ASPECT_GUIDE_BORDER      = 1, /* 高对比白底细边框 */
     ZVP_ASPECT_GUIDE_THIRDS      = 2, /* 边框 + 三分九宫格细线 */
+    ZVP_ASPECT_GUIDE_CENTER      = 3,
+    ZVP_ASPECT_GUIDE_COUPLE      = 4,
+    ZVP_ASPECT_GUIDE_GOLDEN      = 5,
     ZVP_ASPECT_GUIDE_COUNT
 } zvp_aspect_guide_t;
 
@@ -106,6 +109,8 @@ void zvp_aspect_cycle_par_mode(zvp_aspect_ctx_t *ctx, int step);
 const char *zvp_aspect_style_name(zvp_aspect_style_t style);
 uint8_t     zvp_aspect_style_opa(zvp_aspect_style_t style);
 const char *zvp_aspect_guide_name(zvp_aspect_guide_t guide);
+/* Four reusable passive line objects. No input interception or capture changes. */
+unsigned zvp_aspect_guide_lines(zvp_aspect_guide_t guide, const zvp_aspect_rect_t *frame, zvp_aspect_rect_t lines[4]);
 const char *zvp_aspect_par_mode_name(zvp_aspect_par_mode_t mode);
 
 /* 判断当前是否在拍摄叠加显示上下文（隐藏于原厂 MENU 与相册回放，但菜单打开预览时除外） */
