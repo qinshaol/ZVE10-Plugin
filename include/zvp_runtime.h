@@ -288,6 +288,9 @@ typedef enum {
     ZVP_PAGE_TOOLS,
     ZVP_PAGE_CONTROL,
     ZVP_PAGE_SYSTEM,
+#if defined(ZVP_COACH) && ZVP_COACH
+    ZVP_PAGE_COACH,
+#endif
     ZVP_PAGE_COUNT
 } zvp_ui_page_t;
 

@@ -27,6 +27,9 @@ static const zvp_ui_page_ops_t *const k_page_ops[ZVP_PAGE_COUNT] = {
 #endif
     &g_zvp_ui_page_control,
     &g_zvp_ui_page_system,
+#if defined(ZVP_COACH) && ZVP_COACH
+    &g_zvp_ui_page_coach,
+#endif
 };
 
 static bool s_submode = false;
@@ -168,6 +171,9 @@ void zvp_ui_build(zvp_ui_t *ui)
         ZVP_TR("工具", "Tools", "Công", "ツール", "เครื่องมือ", "Alat"),
         ZVP_TR("操控", "Control", "Phím", "操作", "ควบคุม", "Kontrol"),
         ZVP_TR("系统", "System", "Hệ", "システム", "ระบบ", "Sistem"),
+#if defined(ZVP_COACH) && ZVP_COACH
+        "拍摄",
+#endif
     };
 
     s_submode = false;
@@ -215,6 +221,9 @@ void zvp_ui_build(zvp_ui_t *ui)
     init_vis_pages();
     int tab_w = (s_vis_page_cnt <= 3) ? 140 : ((s_vis_page_cnt == 4) ? 120 : 100);
     int tab_step = (s_vis_page_cnt <= 3) ? 148 : ((s_vis_page_cnt == 4) ? 124 : 102);
+#if defined(ZVP_COACH) && ZVP_COACH
+    if (s_vis_page_cnt == 6) { tab_w = 83; tab_step = 85; }
+#endif
 
     for (int i = 0; i < (int)ZVP_PAGE_COUNT; ++i) {
         ui->tab_btns[i] = NULL;

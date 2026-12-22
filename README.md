@@ -1,3 +1,7 @@
+感谢 [nolan2628](https://github.com/nolan2628/ZVE10-Plugin) 开源并维护 ZVE10-Plugin，感谢参与开发和真机测试的每一位贡献者。拍摄助手沿用了原项目的菜单和按键框架。
+
+> [拍摄助手 · 第一阶段](tools/coach/README.md) 面向第一代 ZV-E10、适马 30mm F1.4、神牛 iM30 和优篮子 C10 RGB。实验功能默认关闭，仅提供手动设置建议，尚未做真机测试。以下为上游项目说明。
+
 <div align="center">
 
 # ZVE10-Plugin
