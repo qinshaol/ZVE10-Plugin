@@ -1,6 +1,6 @@
 感谢 [nolan2628](https://github.com/nolan2628/ZVE10-Plugin) 开源并维护原项目，感谢所有开发者和测试贡献者。我们保留 GPLv3 许可证和原项目功能。
 
-> [Photo Studio · 机内拍摄助手](tools/coach/README.md)
+> [Photo Studio · 机内拍摄助手](tools/coach/README.md) · [跟随原作者更新](tools/upstream/README.md)
 >
 > 本分支专注第一代 ZV-E10 机内独立功能。新增拍摄页与构图线目前通过主机逻辑测试，尚未编译、安装或验证 ARM 真机插件。原项目说明如下。
 
