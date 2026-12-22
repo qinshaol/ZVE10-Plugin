@@ -4,6 +4,9 @@
 #include <stdint.h>
 #include <stdbool.h>
 #include <stddef.h>
+#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
+#include "marker.h"
+#endif
 
 #ifdef __cplusplus
 extern "C" {
@@ -75,6 +78,13 @@ typedef struct zvp_video_meta_ctx {
     uint8_t hires_mode;        /* 插件采样档位 zvp_hires_mode_t */
     uint8_t active_look;       /* 当前 look 槽位 */
     uint8_t monitor_lut;       /* 监看 LUT 模式 */
+#if defined(ZVP_LIVE_LAB) && ZVP_LIVE_LAB
+    bool live_idle_seen;
+    uint32_t live_idle_note_epoch;
+    size_t live_count;
+    uint64_t live_ms[LIVE_MAX_MARKS];
+    uint64_t live_start_ms, live_duration_ms;
+#endif
 } zvp_video_meta_ctx_t;
 
 /* 模块生命周期 */
